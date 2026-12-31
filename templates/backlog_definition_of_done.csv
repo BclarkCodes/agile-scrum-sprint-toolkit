@@ -1,0 +1,11 @@
+Story ID,Column,Priority,Story Points,Owner Role,User Story,Definition of Done Checklist
+US-01,Done,High,3,Dev Team Member A,Select regional destination & venue within budget cap,"3 candidate locations compared; Stakeholder consensus logged; Per-night ceiling verified"
+US-02,Done,High,2,Scrum Master,Lock 5-night schedule & daily itinerary blocks,"Check-in/out windows confirmed; Weather buffer blocks reserved"
+US-03,Done,High,5,Dev Team Member B,Evaluate charter bus vs. pooled multi-passenger vans,"Written quotes logged; $1,500 savings validated; Driver rotation documented"
+US-04,Done,High,5,Dev Team Member B,Build itemized cost model & contingency reserve,"Line items reconciled; 10% contingency reserve isolated"
+US-05,Done,Medium,3,Dev Team Member A,Curate balanced group activity slate & accessibility options,"Primary & rain backups chosen; Group discount tiers confirmed"
+US-06,Done,Medium,3,Scrum Master,Define installment payment schedule & collection workflow,"Deposit milestones published; Refund cutoff rules documented"
+US-07,In Process,High,5,Dev Team Member B,Publish 192-hour Sprint Burndown tracker & variance alerts,"24 tasks baselined (192h); Ideal vs Actual charted; Carry-over capacity reconciled"
+US-08,In Process,High,3,Dev Team Member A,Finalize vendor booking deposits & confirmation numbers,"Contract terms reviewed; Deposit receipts archived"
+US-09,In Process,Medium,2,Scrum Master,Prepare emergency contact & dietary intake form,"Minimal privacy-safe fields verified; 100% responses received"
+US-10,Product Backlog,High,5,Dev Team Member B,Deliver 12-slide Scrum vs. Waterfall transformation briefing,"Roles cited; Risk matrix completed; Speaker notes finalized"

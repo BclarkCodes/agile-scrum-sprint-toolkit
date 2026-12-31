@@ -1,0 +1,10 @@
+{
+  "name": "agile-scrum-sprint-toolkit",
+  "version": "1.0.0",
+  "description": "Interactive Agile Scrum sprint board, Definition-of-Done gatekeeper, 192-hour Excel burndown calculator, and Scrum vs. Waterfall transformation playbook.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "license": "MIT"
+}

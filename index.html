@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agile Scrum Sprint Toolkit &amp; Burndown Workbench</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div>
+        <div class="eyebrow">Open-Source Agile Operations Kit</div>
+        <h1>Agile Scrum Sprint Toolkit</h1>
+        <p class="subtitle">Backlog &amp; Definition-of-Done Gatekeeper · 192-Hour Excel Burndown Calculator · Cost-Savings Retro · Scrum vs. Waterfall Playbook</p>
+      </div>
+      <div class="header-actions">
+        <a class="btn secondary" href="templates/sprint_burndown_template.xlsx" download>⬇ Excel Template (.xlsx)</a>
+        <button id="btnResetDemo" class="btn ghost" type="button">Reset Case Study</button>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Toolkit sections">
+      <button class="tab active" role="tab" aria-selected="true" data-tab="board">1. Sprint Board &amp; DoD</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="burndown">2. Sprint Burndown (192h Model)</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="retro">3. Cost Trade-Offs &amp; Retro</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="playbook">4. Scrum vs. Waterfall Guide</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: SPRINT BOARD -->
+    <section id="tab-board" class="panel active" role="tabpanel">
+      <div class="kpi-strip" id="boardKpis"></div>
+
+      <div class="toolbar">
+        <div class="toolbar-note">
+          <strong>Definition-of-Done Guardrail:</strong> Cards cannot enter <em>Done</em> until every checklist item on the card is verified.
+        </div>
+        <button id="btnNewStory" class="btn primary" type="button">+ Add User Story</button>
+      </div>
+
+      <form id="newStoryForm" class="card-form" hidden>
+        <div class="form-grid">
+          <label>Story Title
+            <input type="text" id="nsTitle" required placeholder="e.g., Automate weekly vendor invoice check" />
+          </label>
+          <label>Owner Role
+            <select id="nsRole">
+              <option>Dev Team Member A</option>
+              <option>Dev Team Member B</option>
+              <option>Scrum Master</option>
+              <option>Product Owner</option>
+            </select>
+          </label>
+          <label>Story Points
+            <select id="nsPoints">
+              <option value="1">1 pt</option>
+              <option value="2">2 pts</option>
+              <option value="3" selected>3 pts</option>
+              <option value="5">5 pts</option>
+              <option value="8">8 pts</option>
+            </select>
+          </label>
+          <label>Priority
+            <select id="nsPriority">
+              <option>High</option>
+              <option selected>Medium</option>
+              <option>Low</option>
+            </select>
+          </label>
+        </div>
+        <label>Acceptance / Summary
+          <input type="text" id="nsSummary" placeholder="Brief outcome statement for the sprint increment" />
+        </label>
+        <label>Definition of Done Items (comma-separated)
+          <input type="text" id="nsDod" value="Acceptance criteria verified, Peer reviewed, Documented in sprint log" />
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="btn primary">Save Story to Backlog</button>
+          <button type="button" id="btnCancelStory" class="btn ghost">Cancel</button>
+        </div>
+      </form>
+
+      <div id="dodToast" class="toast" hidden role="status" aria-live="polite"></div>
+
+      <div class="kanban-grid">
+        <div class="kanban-col">
+          <div class="col-header">
+            <h2>Product Backlog</h2>
+            <span class="badge" id="cnt-backlog">0</span>
+          </div>
+          <div id="col-backlog" class="card-stack"></div>
+        </div>
+        <div class="kanban-col">
+          <div class="col-header">
+            <h2>In Process</h2>
+            <span class="badge amber" id="cnt-in_process">0</span>
+          </div>
+          <div id="col-in_process" class="card-stack"></div>
+        </div>
+        <div class="kanban-col">
+          <div class="col-header">
+            <h2>Done (Meets DoD)</h2>
+            <span class="badge green" id="cnt-done">0</span>
+          </div>
+          <div id="col-done" class="card-stack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BURNDOWN -->
+    <section id="tab-burndown" class="panel" role="tabpanel" hidden>
+      <div class="kpi-strip" id="burndownKpis"></div>
+
+      <div class="toolbar">
+        <div class="preset-group">
+          <span>Preset Scenario:</span>
+          <button type="button" class="btn secondary small" id="presetMid">Sprint 1 Diagnostic Snapshot (Over-Scoped)</button>
+          <button type="button" class="btn ghost small" id="presetFull">Balanced 6-Day Velocity Run</button>
+        </div>
+        <div class="preset-group">
+          <button type="button" class="btn primary small" id="btnExportCsv">⬇ Export Live Excel Formula CSV</button>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div>
+            <h2>Ideal vs. Actual Remaining Hours</h2>
+            <p class="muted">Replicates the Excel formula model: <code>Actual(d) = Actual(d-1) - SUM(Day_d)</code> vs. <code>Ideal(d) = Start - (Start / 6) × d</code></p>
+          </div>
+          <span id="scheduleBadge" class="status-pill">On Track</span>
+        </div>
+        <div id="burndownSvgWrap" class="svg-wrap"></div>
+      </div>
+
+      <div class="table-card">
+        <h2>Sprint Work Package Grid (Edit Daily Hours Live)</h2>
+        <div class="table-scroll">
+          <table class="data-table" id="burndownTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Sprint Work Package</th>
+                <th>Start Hrs</th>
+                <th>Day 1</th>
+                <th>Day 2</th>
+                <th>Day 3</th>
+                <th>Day 4</th>
+                <th>Day 5</th>
+                <th>Day 6</th>
+                <th>Logged</th>
+              </tr>
+            </thead>
+            <tbody id="burndownTbody"></tbody>
+            <tfoot id="burndownTfoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BUDGET & RETRO -->
+    <section id="tab-retro" class="panel" role="tabpanel" hidden>
+      <div class="kpi-strip" id="budgetKpis"></div>
+
+      <div class="table-card">
+        <h2>Sprint Backlog Refinement — Cost Trade-Off Analysis</h2>
+        <p class="muted">Iterative backlog refinement surfaces high-cost assumptions early (such as switching from a private charter quote to a pooled van fleet for <strong>$1,500</strong> direct transport savings).</p>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Initial Baseline Quote</th>
+                <th>Baseline ($)</th>
+                <th>Refined Sprint Option</th>
+                <th>Refined ($)</th>
+                <th>Delta</th>
+                <th>Sprint Rationale</th>
+              </tr>
+            </thead>
+            <tbody id="budgetTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="retro-grid">
+        <div class="retro-col">
+          <h3>✅ What Went Well</h3>
+          <ul id="retroWell"></ul>
+        </div>
+        <div class="retro-col">
+          <h3>⚠️ Scope &amp; Velocity Findings</h3>
+          <ul id="retroImprove"></ul>
+        </div>
+        <div class="retro-col">
+          <h3>🎯 Next-Sprint Action Items</h3>
+          <ul id="retroActions"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PLAYBOOK -->
+    <section id="tab-playbook" class="panel" role="tabpanel" hidden>
+      <div class="playbook-grid">
+        <article class="info-card">
+          <h2>Scrum vs. Waterfall Executive Matrix</h2>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Decision Factor</th>
+                <th>Agile Scrum</th>
+                <th>Traditional Waterfall</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Delivery Cadence</strong></td>
+                <td>2–4 week Sprints producing a usable Increment</td>
+                <td>Single end-of-project phase-gate release</td>
+              </tr>
+              <tr>
+                <td><strong>Scope Changes</strong></td>
+                <td>Re-ordered in Product Backlog at sprint boundaries</td>
+                <td>Formal change-control rework across phases</td>
+              </tr>
+              <tr>
+                <td><strong>Risk Visibility</strong></td>
+                <td>Daily Burndown &amp; standup surface drift within days</td>
+                <td>Schedule/integration slips surface late in testing</td>
+              </tr>
+              <tr>
+                <td><strong>Stakeholder Alignment</strong></td>
+                <td>Continuous inspection every Sprint Review</td>
+                <td>Heavy upfront sign-off, minimal mid-build visibility</td>
+              </tr>
+              <tr>
+                <td><strong>Team Structure</strong></td>
+                <td>Product Owner, Scrum Master, self-organizing Dev Team</td>
+                <td>Hierarchical phase handoffs (spec → build → QA)</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="info-card">
+          <h2>Pilot Adoption Checklist (Selling Scrum to Leadership)</h2>
+          <p class="muted">63% of Agile practitioners operate Scrum at the team level (<em>17th State of Agile Report</em>). Use this 4-step pilot pitch when proposing Scrum for an internal software or operations rollout:</p>
+          <ol class="playbook-steps">
+            <li><strong>Bound a 2-Sprint Pilot:</strong> Select one workflow automation or operations initiative with 3–7 cross-functional contributors.</li>
+            <li><strong>Publish an Explicit Definition of Done:</strong> Gate every card on peer verification and acceptance criteria so velocity measures finished value, not busyness.</li>
+            <li><strong>Track Ideal vs. Actual Hours Daily:</strong> Use the 192-hour burndown model to prove early whether sprint scope matches real team capacity.</li>
+            <li><strong>Report Tangible Sprint ROI:</strong> Pair every Sprint Review with concrete outcomes—working increments, cycle-time reductions, or verified cost savings.</li>
+          </ol>
+          <p class="muted">Full markdown reference: <a href="docs/SCRUM_TRANSFORMATION_PLAYBOOK.md"><code>docs/SCRUM_TRANSFORMATION_PLAYBOOK.md</code></a></p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
